@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import Footer from "@components/Footer.astro";
 import Header from "@components/Header.astro";
+import Loader from "@components/Loader.astro";
 import "@fontsource-variable/golos-text";
 import { getLang, localizedPath } from "@i18n/utils";
 import { languages, defaultLang } from "@i18n/ui";
@@ -81,6 +82,7 @@ const jsonLd = {
   </head>
 
   <body class="relative text-black dark:text-white min-h-screen">
+    <Loader />
     <!-- BACKGROUND DE TODA LA PÁGINA -->
     <div
       class="absolute top-0 bottom-0 z-[-2] min-h-screen w-full bg-white dark:bg-gray-950
