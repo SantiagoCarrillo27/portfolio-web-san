@@ -8,6 +8,11 @@
   // Antes del primer pintado: decide si se muestra el intro (1 vez por sesión)
   (function () {
     try { if (sessionStorage.getItem('xd-intro-seen')) return; } catch (e) {}
+    // Aplica el tema ya (misma lógica que ThemeToggle, que carga después del primer pintado)
+    try {
+      var t = localStorage.getItem('theme');
+      document.documentElement.classList.toggle('dark', t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+    } catch (e) {}
     document.documentElement.classList.add('xd-loading');
     // Failsafe: si el JS del intro no carga, nunca dejar la página bloqueada
     setTimeout(function () {
@@ -113,24 +118,40 @@
 
 <style is:global>
   html { scrollbar-gutter: stable; }
-  html.xd-loading { overflow: hidden; background: #011544; }
+  /* Variables en :root (no solo en .xd-loader) para que el fondo de <html> también las use */
+  :root {
+    --xd-bg: #ffffff;
+    /* Mismos resplandores que el fondo de la página en Layout.astro (altura de página ≈ 4.7 viewports) */
+    --xd-glow: radial-gradient(100% 50% at 50% 0%, rgba(0,163,255,.13) 0, rgba(0,163,255,0) 50%, rgba(0,163,255,0) 100%);
+    --xd-stroke: var(--color-gray-800, #1e2939);
+    --xd-ink: var(--color-gray-900, #101828);
+    --xd-dot: var(--color-yellow-600, #d08700);
+  }
+  :root.dark {
+    --xd-bg: var(--color-gray-950, #030712);
+    --xd-glow: radial-gradient(ellipse 80% 80% at 50% -20%, rgba(120,119,198,.3), rgba(255,255,255,0));
+    --xd-stroke: #f3ead8;
+    --xd-ink: #f5f1e8;
+    --xd-dot: var(--color-yellow-400, #fac800);
+  }
+  html.xd-loading { overflow: hidden; background: var(--xd-glow) 0 0 / 100% 470vh no-repeat, var(--xd-bg); }
   .xd-loader { display: none; }
   html.xd-loading .xd-loader, .xd-loader.is-leaving {
     position: fixed; inset: 0; z-index: 9999;
     display: grid; place-items: center;
-    background: #011544;
+    background: var(--xd-glow) 0 0 / 100% 470vh no-repeat, var(--xd-bg);
   }
   .xd-loader.is-leaving { opacity: 0; transition: opacity 600ms cubic-bezier(.37,0,.63,1); pointer-events: none; }
   .xd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .xd-mark { position: relative; width: min(clamp(280px, 58vw, 620px), 84vw); aspect-ratio: 94.5 / 30.5; }
   @media (max-width: 500px) { .xd-mark { width: 84vw; } }
   .xd-mark svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .xd-outline { opacity: 0; fill: none; stroke: #f3ead8; stroke-linecap: round; stroke-linejoin: round; }
+  .xd-outline { opacity: 0; fill: none; stroke: var(--xd-stroke); stroke-linecap: round; stroke-linejoin: round; }
   .xd-av { stroke-width: 4.4; }
   .xd-type { stroke-width: 0.12; }
   .xd-fill { position: absolute; inset: 0; opacity: 0; }
-  .xd-fill svg { fill: #f5f1e8; }
-  .xd-fill .xd-dot { fill: #3d7bff; }
+  .xd-fill svg { fill: var(--xd-ink); }
+  .xd-fill .xd-dot { fill: var(--xd-dot); }
   .xd-img { position: absolute; left: -2.6455%; top: -3.2787%; width: 31.7460%; height: 98.3607%; object-fit: cover;
     -webkit-mask-image: linear-gradient(to bottom, #000 83%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 83%, transparent 100%);
@@ -139,11 +160,11 @@
     position: absolute; right: 20px; bottom: 20px;
     min-height: 44px; padding: 0 16px; border-radius: 999px;
     font: 500 13px/1 system-ui, sans-serif; letter-spacing: .02em;
-    color: rgba(245,241,232,.72); background: rgba(255,255,255,.04);
-    border: 1px solid rgba(245,241,232,.16); cursor: pointer;
+    color: color-mix(in srgb, var(--xd-stroke) 75%, transparent); background: transparent;
+    border: 1px solid color-mix(in srgb, var(--xd-stroke) 30%, transparent); cursor: pointer;
   }
-  .xd-skip:hover { color: #f5f1e8; border-color: rgba(245,241,232,.4); }
-  .xd-skip:focus-visible { outline: 2px solid #3d7bff; outline-offset: 3px; }
+  .xd-skip:hover { color: var(--xd-stroke); border-color: color-mix(in srgb, var(--xd-stroke) 60%, transparent); }
+  .xd-skip:focus-visible { outline: 2px solid var(--xd-dot); outline-offset: 3px; }
 </style>
 
 <script>
